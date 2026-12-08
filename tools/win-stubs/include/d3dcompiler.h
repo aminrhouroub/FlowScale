@@ -10,6 +10,7 @@ struct ID3DBlob : IUnknown {
 
 struct D3D_SHADER_MACRO { const char* Name; const char* Definition; };
 struct ID3DInclude {};
+#define D3D_COMPILE_STANDARD_FILE_INCLUDE reinterpret_cast<ID3DInclude*>(1)
 
 enum : UINT { D3DCOMPILE_OPTIMIZATION_LEVEL3 = (1 << 16) | (1 << 15) | (1 << 14),
               D3DCOMPILE_DEBUG = 1, D3DCOMPILE_SKIP_OPTIMIZATION = 256 };
