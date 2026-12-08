@@ -174,7 +174,8 @@ void Engine::PresentLoop(std::stop_token st) {
     const double minInterval = settings_.fpsCap > 0 ? 1.0 / settings_.fpsCap : 0.0;
     double lastRealArrival = 0.0;
     double lastStatUpdate = 0.0;
-    uint32_t presents = 0, gens = 0;
+    uint32_t presents = 0;
+    bool reportedGeneratedFrame = false;
 
     while (!st.stop_requested()) {
         const double now = presenter_.WaitTick(minInterval);
@@ -215,7 +216,10 @@ void Engine::PresentLoop(std::stop_token st) {
         } else if (d.kind == TickDecision::Kind::Generated) {
             if (s.fgMode != FgMode::Off && frameGen_.Ready()) {
                 frame = frameGen_.Generate(d.t);
-                ++gens;
+                if (frame && !reportedGeneratedFrame) {
+                    LOGI("Generated first interpolated frame");
+                    reportedGeneratedFrame = true;
+                }
             } else {
                 frame = realTex_.Get();     // hold last real while FG warms up
             }
@@ -246,7 +250,7 @@ void Engine::PresentLoop(std::stop_token st) {
             { std::lock_guard<std::mutex> g(settingsMtx_); span = pacer_.SegmentSpan(); }
             stats.SetSrcFps(span > 1e-3 ? float(1.0 / span) : 0.f);
             stats.SetOutFps(float(presents));
-            presents = 0; gens = 0;
+            presents = 0;
             lastStatUpdate = now;
             if (TargetClosed()) {
                 LOGI("target closed; present loop exits (UI thread will finalize)");

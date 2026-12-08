@@ -349,7 +349,7 @@ void MainWindow::UpdateStatus() {
     const HudState h = Engine::I().stats.Snapshot();
     wchar_t buf[160];
     swprintf_s(buf, L"Running — in %.0f / out %.0f fps, FG %ls, latency p50 %.1f ms",
-               double(h.srcFps), double(h.outFps), h.fgLabel.c_str(), double(h.latencyP50));
+               double(h.srcFps), double(h.outFps), Settings::FgModeName(Engine::I().CurrentSettings().fgMode), double(h.latencyP50));
     statusText_ = buf;
     SetDlgItemTextW(hwnd_, IDC_STATUS, buf);
 }
